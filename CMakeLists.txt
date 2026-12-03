@@ -186,12 +186,22 @@ target_link_libraries(jobq_cli PRIVATE jobq_cli_runtime)
 
 include(CTest)
 
+option(JOBQ_BUILD_REDIS_BACKEND "Build the optional Boost.Redis transport" OFF)
+if(JOBQ_BUILD_REDIS_BACKEND)
+    add_subdirectory(backend/redis)
+endif()
+
 option(JOBQ_BUILD_SERVER "Build the Drogon HTTP server" OFF)
 if(JOBQ_BUILD_SERVER)
     add_subdirectory(server)
 endif()
 
 if(BUILD_TESTING)
+    add_executable(jobq_backend_contract_test tests/backend/BackendContractTest.cpp)
+    target_link_libraries(jobq_backend_contract_test PRIVATE JobQ::Core)
+    add_test(NAME jobq_backend_contract COMMAND jobq_backend_contract_test)
+    set_tests_properties(jobq_backend_contract PROPERTIES TIMEOUT 30)
+
 
     add_executable(jobq_cli_end_to_end_test tests/cli_end_to_end_test.cpp)
     target_link_libraries(jobq_cli_end_to_end_test PRIVATE jobq_cli_runtime)
